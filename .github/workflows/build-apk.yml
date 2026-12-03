@@ -1,0 +1,71 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Prepare Android SDK
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build and Sign Release APK
+        working-directory: android
+        run: |
+          gradle assembleRelease --no-daemon
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+          SIGNED_APK="app/build/outputs/apk/release/Stuff3Day.apk"
+
+          "$SDK_ROOT/build-tools/34.0.0/zipalign" -v -p 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+
+          keytool -genkeypair -noprompt \
+            -keystore release.keystore \
+            -alias stuff3day \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass stuff3day123 \
+            -keypass stuff3day123 \
+            -dname "CN=Stuff3Day, O=Stuff3Day, C=US"
+
+          "$SDK_ROOT/build-tools/34.0.0/apksigner" sign \
+            --ks release.keystore \
+            --ks-key-alias stuff3day \
+            --ks-pass pass:stuff3day123 \
+            --key-pass pass:stuff3day123 \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+
+          "$SDK_ROOT/build-tools/34.0.0/apksigner" verify --verbose "$SIGNED_APK"
+          "$SDK_ROOT/build-tools/34.0.0/aapt2" dump badging "$SIGNED_APK" | head -n 20
+
+      - name: Upload Stuff3Day APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Stuff3Day-apk
+          path: android/app/build/outputs/apk/release/Stuff3Day.apk

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#FF0C0F14</color>
+    <color name="surface_dark">#FF161B22</color>
+    <color name="surface_elevated">#FF1F2630</color>
+    <color name="accent_amber">#FFFBBF24</color>
+    <color name="accent_amber_dark">#FFD97706</color>
+    <color name="text_primary">#FFF8FAFC</color>
+    <color name="text_secondary">#FF94A3B8</color>
+    <color name="text_muted">#FF64748B</color>
+    <color name="dot_neutral">#FF94A3B8</color>
+    <color name="dot_orange">#FFFB923C</color>
+    <color name="dot_lime">#FFA3E635</color>
+    <color name="dot_sky">#FF38BDF8</color>
+    <color name="dot_amber">#FFFBBF24</color>
+    <color name="dot_rose">#FFFB7185</color>
+</resources>

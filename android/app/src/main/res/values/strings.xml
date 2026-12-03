@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stuff 3-Day</string>
+    <string name="widget_name">Stuff 3-Day Widget</string>
+    <string name="widget_description">Shows Today, Tomorrow, Day After Tomorrow, and Someday. Dated Someday tasks appear automatically 3 days prior.</string>
+</resources>

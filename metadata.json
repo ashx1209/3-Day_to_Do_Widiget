@@ -1,0 +1,6 @@
+{
+  "name": "Stuff 3-Day",
+  "description": "A translucent to-do list widget with a strict 3-day rolling horizon (Today, Tomorrow, Day After Tomorrow) and date-scheduled Someday tasks that surface automatically 3 days prior.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
